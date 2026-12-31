@@ -40,10 +40,15 @@ import java.io.Writer;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.net.InetSocketAddress;
 import java.net.URLEncoder;
 
 import java.util.Arrays;
 import javax.xml.parsers.FactoryConfigurationError;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
 
 import org.apache.xerces.parsers.SAXParser;
 import org.xml.sax.Attributes;
@@ -1839,43 +1844,65 @@ public class BuilderTest extends XOMTestCase {
     }
     
 
-    // This test exposes a bug in Crimson, Xerces 2.5 and earlier, 
-    // and possibly other parsers. I've reported the bug in Xerces,
-    // and it is fixed in Xerces 2.6.
-    // This test requires network access and may be skipped if unavailable
+    // Crimson and Xerces before 2.6 resolved relative references
+    // against the original URL instead of the redirect target.
     public void testBaseRelativeResolutionRemotelyWithDirectory()
       throws IOException, ParsingException {
-        try {
-            builder.build("http://www.ibiblio.org/xml");
-        } catch (IOException ex) {
-            if (CITestUtil.shouldIgnore(ex)) {
-                // Skip test if network is unavailable in CI
-                systemErr.println("Skipping testBaseRelativeResolutionRemotelyWithDirectory: network unavailable");
-                return;
-            }
-            throw ex;
-        }
-    } 
+        assertRedirectedEntity("/xml", "/xml/");
+    }
 
-    
-    // This test exposes a bug in Crimson, Xerces 2.5 and earlier, 
-    // and possibly other parsers. I've reported the bug in Xerces,
-    // and it is fixed in Xerces 2.6.
+
     public void testRelativeURIResolutionAgainstARedirectedBase()
       throws IOException, ParsingException {
-        try {
-            builder.build("http://www.ibiblio.org/xml/redirecttest.xml");
-        } catch (IOException ex) {
-            if (CITestUtil.shouldIgnore(ex)) {
-                // Skip test if network is unavailable in CI
-                systemErr.println("Skipping testRelativeURIResolutionAgainstARedirectedBase: network unavailable");
-                return;
-            }
-            throw ex;
-        }
-    } 
+        assertRedirectedEntity("/redirect.xml", "/xml/document.xml");
+    }
 
-    
+
+    private void assertRedirectedEntity(final String original, final String target)
+      throws IOException, ParsingException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        final String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        server.createContext("/", new HttpHandler() {
+            public void handle(HttpExchange exchange) throws IOException {
+                try {
+                    String path = exchange.getRequestURI().getPath();
+                    if (original.equals(path)) {
+                        exchange.getResponseHeaders().set("Location", base + target);
+                        exchange.sendResponseHeaders(301, -1);
+                        return;
+                    }
+                    String body;
+                    if (target.equals(path)) {
+                        body = "<!DOCTYPE root [<!ENTITY value SYSTEM 'value.txt'>]>"
+                          + "<root>&value;</root>";
+                    }
+                    else if ("/xml/value.txt".equals(path)) {
+                        body = "resolved";
+                    }
+                    else {
+                        exchange.sendResponseHeaders(404, -1);
+                        return;
+                    }
+                    byte[] bytes = body.getBytes("UTF-8");
+                    exchange.sendResponseHeaders(200, bytes.length);
+                    exchange.getResponseBody().write(bytes);
+                }
+                finally {
+                    exchange.close();
+                }
+            }
+        });
+        server.start();
+        try {
+            Document doc = builder.build(base + original);
+            assertEquals("resolved", doc.getRootElement().getValue());
+        }
+        finally {
+            server.stop(0);
+        }
+    }
+
+
     public void testDontGetNodeFactory() {
         
         Builder builder = new Builder();
