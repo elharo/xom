@@ -43,8 +43,6 @@ body {
   It is an open source (LGPL), tree-based API for processing XML with Java 
   that strives for correctness and simplicity.
   </p>
-
-
 	
 <h2>1.5.0</h2>
 
@@ -70,10 +68,15 @@ a single malicious document from crashing the entire thread.
 </p>
 
 <p>
-The internal optimizations in Text have been flip-flopped to improve performance in Java 9 and later
+The internal optimizations in <code>Text</code> have been flip-flopped to improve performance in Java 9 and later
 at the expense of increased memory usage in Java 8 and earlier.
 </p>
 
+<p>
+The bundled Jaxen has been upgraded to version 2.1.1 to fix a few issues in 
+XPath conformance. See the <a href='https://github.com/jaxen-xpath/jaxen/releases/tag/v2.1.1'>Jaxen 
+2.1.1 release notes</a> for details.
+</p>
 	
 <h2>1.4.6</h2>
 
@@ -2210,13 +2213,10 @@ I also spent a lot of time improving the JavaDoc.
   <li><code>howManyChildren</code> is now <code>getChildCount</code></li>
 </ul>
 
- <hr />
-<div align="center">[ <a href="https://www.cafeconleche.org">Cafe con Leche</a> | 
-<a href="https://www.cafeaulait.org">Cafe au Lait</a> ]</div>
 <hr />
 <p>Copyright 2002-2005, 2009, 2013, 2018-2023, 2026 <a href="https://www.elharo.com/">Elliotte Rusty Harold</a><br />
 <a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;elharo%40ibiblio%2Eorg">elharo@ibiblio.org</a><br />
-Last Modified June 28, 2026
+Last Modified December 31, 2026
 </p>
 </div>
 <div id="Navbar">@SIDEBAR@</div>
