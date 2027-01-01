@@ -28,7 +28,7 @@ To add a dependency using Gradle:
 
 ```gradle
 dependencies {
-  compile 'xom:xom:1.4.6'
+  implementation 'xom:xom:1.4.6'
 }
 ```
 
