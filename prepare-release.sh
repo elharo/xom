@@ -84,7 +84,7 @@ if check_only:
     assert_matches("README.md", [
         r'The current version of XOM is ' + re.escape(release),
         r'<version>' + re.escape(release) + r'</version>',
-        r"compile 'xom:xom:" + re.escape(release) + r"'",
+        r"implementation 'xom:xom:" + re.escape(release) + r"'",
         r'upgrade to ' + re.escape(release),
     ])
 
@@ -101,7 +101,7 @@ if check_only:
         r'archive/refs/tags/v' + re.escape(release) + r'\.zip',
         r'archive/refs/tags/v' + re.escape(release) + r'\.tar\.gz',
         r'&lt;version&gt;' + re.escape(release) + r'&lt;/version&gt;',
-        r"compile 'xom:xom:" + re.escape(release) + r"'",
+        r"implementation 'xom:xom:" + re.escape(release) + r"'",
         r'The current version of XOM is ' + re.escape(release),
         r'upgrade to ' + re.escape(release),
     ])
