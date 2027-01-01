@@ -18,10 +18,31 @@ else
     usage
 fi
 
+if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Release version must look like X.Y.Z" >&2
+    exit 1
+fi
+
+if [ "$CHECK_ONLY" = "false" ]; then
+    PREPARE_BRANCH="prepare-release-${RELEASE_VERSION}"
+    if git show-ref --verify --quiet "refs/heads/${PREPARE_BRANCH}"; then
+        echo "Local branch ${PREPARE_BRANCH} already exists." >&2
+        exit 1
+    fi
+    if git ls-remote --exit-code --heads origin "${PREPARE_BRANCH}" >/dev/null; then
+        echo "Remote branch ${PREPARE_BRANCH} already exists." >&2
+        exit 1
+    elif [ "$?" -ne 2 ]; then
+        echo "Could not check for branch ${PREPARE_BRANCH} on origin." >&2
+        exit 1
+    fi
+    git switch -c "${PREPARE_BRANCH}"
+fi
+
 export RELEASE_VERSION
 export CHECK_ONLY
 
-python - <<'PY'
+python3 - <<'PY'
 from datetime import datetime, timezone
 import os
 import re
@@ -30,9 +51,6 @@ from pathlib import Path
 
 release = os.environ["RELEASE_VERSION"]
 check_only = os.environ["CHECK_ONLY"] == "true"
-
-if not re.match(r"^\d+\.\d+\.\d+$", release):
-    raise SystemExit("Release version must look like X.Y.Z")
 
 major, minor, micro = release.split(".")
 timestamp = None
@@ -128,7 +146,7 @@ else:
     replace("README.md", [
         (r'The current version of XOM is [0-9.]+', 'The current version of XOM is ' + release),
         (r'<version>[0-9.]+</version>', '<version>' + release + '</version>'),
-        (r"compile 'xom:xom:[^']+'", "compile 'xom:xom:" + release + "'"),
+        (r"implementation 'xom:xom:[^']+'", "implementation 'xom:xom:" + release + "'"),
         (r'upgrade to [0-9.]+', 'upgrade to ' + release),
     ])
 
@@ -145,7 +163,7 @@ else:
         (r'archive/refs/tags/v[0-9.]+\.zip', 'archive/refs/tags/v' + release + '.zip'),
         (r'archive/refs/tags/v[0-9.]+\.tar\.gz', 'archive/refs/tags/v' + release + '.tar.gz'),
         (r'&lt;version&gt;[0-9.]+&lt;/version&gt;', '&lt;version&gt;' + release + '&lt;/version&gt;'),
-        (r"compile 'xom:xom:[^']+'", "compile 'xom:xom:" + release + "'"),
+        (r"implementation 'xom:xom:[^']+'", "implementation 'xom:xom:" + release + "'"),
         (r'The current version of XOM is [0-9.]+', 'The current version of XOM is ' + release),
         (r'upgrade to [0-9.]+', 'upgrade to ' + release),
     ])
@@ -166,16 +184,6 @@ if [ "$CHECK_ONLY" = "true" ]; then
     echo "Release files already match $RELEASE_VERSION"
 else
     echo "Updated release files for $RELEASE_VERSION"
-    PREPARE_BRANCH="prepare-release-${RELEASE_VERSION}"
-    if git show-ref --verify --quiet "refs/heads/${PREPARE_BRANCH}"; then
-        echo "Local branch ${PREPARE_BRANCH} already exists." >&2
-        exit 1
-    fi
-    if git ls-remote --exit-code --heads origin "${PREPARE_BRANCH}" >/dev/null 2>&1; then
-        echo "Remote branch ${PREPARE_BRANCH} already exists." >&2
-        exit 1
-    fi
-    git switch -c "${PREPARE_BRANCH}"
     git add build.xml README.md README.txt website/index.html website/sidebar.html src/nu/xom/Info.java
     git commit -m "Prepare release ${RELEASE_VERSION}"
     git push origin "${PREPARE_BRANCH}"
