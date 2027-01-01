@@ -128,7 +128,7 @@ else:
     replace("README.md", [
         (r'The current version of XOM is [0-9.]+', 'The current version of XOM is ' + release),
         (r'<version>[0-9.]+</version>', '<version>' + release + '</version>'),
-        (r"compile 'xom:xom:[^']+'", "compile 'xom:xom:" + release + "'"),
+        (r"implementation 'xom:xom:[^']+'", "implementation 'xom:xom:" + release + "'"),
         (r'upgrade to [0-9.]+', 'upgrade to ' + release),
     ])
 
@@ -145,7 +145,7 @@ else:
         (r'archive/refs/tags/v[0-9.]+\.zip', 'archive/refs/tags/v' + release + '.zip'),
         (r'archive/refs/tags/v[0-9.]+\.tar\.gz', 'archive/refs/tags/v' + release + '.tar.gz'),
         (r'&lt;version&gt;[0-9.]+&lt;/version&gt;', '&lt;version&gt;' + release + '&lt;/version&gt;'),
-        (r"compile 'xom:xom:[^']+'", "compile 'xom:xom:" + release + "'"),
+        (r"implementation 'xom:xom:[^']+'", "implementation 'xom:xom:" + release + "'"),
         (r'The current version of XOM is [0-9.]+', 'The current version of XOM is ' + release),
         (r'upgrade to [0-9.]+', 'upgrade to ' + release),
     ])
